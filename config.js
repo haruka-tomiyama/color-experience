@@ -10,7 +10,7 @@ const CONFIG = {
     comparisonMode: 2,
     observationTime: {2: 15000, 3: 20000},
     autoPresentationTime: 3000,
-    restTime: 5000,
+    restTime: 100,
     randomizeTrials: true,
     randomizeImageLabels: true,
     practiceEnabled: false,

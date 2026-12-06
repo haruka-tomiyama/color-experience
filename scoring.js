@@ -7,4 +7,9 @@ function calculateSegmentCrossings(order,swatches) {
   for(let i=0;i<p.length-1;i++)for(let j=i+2;j<p.length-1;j++)if(!(i===0&&j===p.length-2)&&cross(p[i],p[i+1],p[j],p[j+1]))n++; return n;
 }
 function classifyABC(r) { const pass=isHuePass(r.hue.finalCrossings), e=[r.lab.L3,r.lab.A3,r.lab.B3], a=[r.lab.L5,r.lab.A5,r.lab.B5], needs=e.map(v=>v!=="NA"&&v>=CONFIG.labAdditionalThreshold); if(!pass||needs.some((v,i)=>v&&a[i]!=="NA"&&a[i]>=CONFIG.labAdditionalThreshold))return "C"; if(e.every(v=>v!=="NA"&&v<=CONFIG.labAcceptableError))return "A"; if(needs.every((v,i)=>!v||(a[i]!=="NA"&&a[i]<=CONFIG.labAcceptableError)))return "B"; return "C"; }
-function encodeResult(r) { const h=o=>o==="NA"?"NA":o.map(id=>String(id).padStart(2,"0")).join(""), l=o=>o==="NA"?"NA":o.join(""); return [["H1",r.hue.h1],["H2",r.hue.h2],["L3",r.lab.L3],["A3",r.lab.A3],["B3",r.lab.B3],["L5",r.lab.L5],["A5",r.lab.A5],["B5",r.lab.B5],["H1_ORDER",h(r.hue.h1Order)],["H2_ORDER",h(r.hue.h2Order)],["L3_ORDER",l(r.lab.L3Order)],["A3_ORDER",l(r.lab.A3Order)],["B3_ORDER",l(r.lab.B3Order)],["L5_ORDER",l(r.lab.L5Order)],["A5_ORDER",l(r.lab.A5Order)],["B5_ORDER",l(r.lab.B5Order)]].map(x=>x.join(":")).join(";"); }
+function encodeResult(r) {
+  const asString = (value, formatter) => Array.isArray(value) ? formatter(value) : "NA";
+  const hueOrder = value => asString(value, order => order.map(id => String(id).padStart(2, "0")).join(""));
+  const labOrder = value => asString(value, order => order.join(""));
+  return [["H1",r.hue.h1],["H2",r.hue.h2],["L3",r.lab.L3],["A3",r.lab.A3],["B3",r.lab.B3],["L5",r.lab.L5],["A5",r.lab.A5],["B5",r.lab.B5],["H1_ORDER",hueOrder(r.hue.h1Order)],["H2_ORDER",hueOrder(r.hue.h2Order)],["L3_ORDER",labOrder(r.lab.L3Order)],["A3_ORDER",labOrder(r.lab.A3Order)],["B3_ORDER",labOrder(r.lab.B3Order)],["L5_ORDER",labOrder(r.lab.L5Order)],["A5_ORDER",labOrder(r.lab.A5Order)],["B5_ORDER",labOrder(r.lab.B5Order)]].map(entry => entry.join(":")).join(";");
+}

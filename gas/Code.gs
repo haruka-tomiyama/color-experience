@@ -14,7 +14,10 @@ function doPost(e) {
     // Keep existing Participants columns A-G unchanged; append age and gender as H-I.
     participants.appendRow([participantId,payload.participant.startedAt,payload.participant.mode,payload.participant.configVersion,payload.colorVision.abc,payload.participant.completed,payload.participant.experimentDurationMs,payload.participant.age,payload.participant.gender]);
     const cv = sheet(ss, SHEETS.colorVision);
-    Object.entries(payload.colorVision.lab).filter(([key]) => !key.endsWith('Order')).forEach(([item,score]) => cv.appendRow([participantId,item,score,payload.colorVision.lab[`${item}Order`]||'',item.startsWith('L')||item.startsWith('A')||item.startsWith('B')?'recorded':'recorded',item.endsWith('5')?2:1]));
+    const appendColorVisionRow = (item, score, order, attempt) => cv.appendRow([participantId,item,score,order||'','recorded',attempt]);
+    appendColorVisionRow('H1',payload.colorVision.hue.h1,payload.colorVision.hue.h1Order,1);
+    appendColorVisionRow('H2',payload.colorVision.hue.h2,payload.colorVision.hue.h2Order,2);
+    Object.entries(payload.colorVision.lab).filter(([key]) => !key.endsWith('Order')).forEach(([item,score]) => appendColorVisionRow(item,score,payload.colorVision.lab[`${item}Order`],item.endsWith('5')?2:1));
     const trials = sheet(ss, SHEETS.trials);
     payload.trials.forEach(t => trials.appendRow([participantId,t.mode,t.trialId,t.condition,t.order,t.methods.A||'',t.methods.B||'',t.methods.C||'',JSON.stringify(t.answer),t.nearestMethod||'',t.farthestMethod||'',t.switchCount,JSON.stringify(t.durationsMs),t.observedMs||'',JSON.stringify(t.switchHistory),t.tabHidden]));
     return json({ok:true,duplicate:false});

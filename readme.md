@@ -80,6 +80,8 @@ python3 -m http.server 8000
 
 ブラウザで `http://localhost:8000/` を開きます。GAS送信テスト時は一時的なテスト用スプレッドシートを使用し、URL設定後にテスト被験者で送信してください。ブラウザの開発者ツールでネットワーク応答が `ok:true` か確認します。
 
+動作確認用に、URL末尾へ `?skip-vision-check=1` を付けると、年齢・性別・同意の入力後に視覚検査を省略し、満点（ABC判定A）の結果を記録して本実験へ進めます。このパラメータは localhost と GitHub Pages のどちらでも使えます。送信データには `visionCheckSkipped: true` と `colorVision.skipped: true` が付くため、研究データには使用しないでください。
+
 GitHub Pagesでは、このフォルダをリポジトリにコミットし、Settings → Pages → GitHub Actionsまたは対象ブランチのルートを選択します。公開後のURLで画像パスとGAS送信を再確認してください。
 
 ## 集計

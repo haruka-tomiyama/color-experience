@@ -24,9 +24,9 @@ const CONFIG = {
     {id:"green-red", condition:"green_red", reference:"input/origin/green_green.png", images:{fiji:"input/fiji/green_red.jpg", goto:"input/goto/green_red.jpg", origin:"input/origin/green_green.png"}},
     {id:"red-green", condition:"red_green", reference:"input/origin/green_green.png", images:{fiji:"input/fiji/red_green.jpg", goto:"input/goto/red_green.jpg", origin:"input/origin/green_red.png"}},
     {id:"blue-yellow", condition:"blue_yellow", reference:"input/origin/blue_blue.png", images:{fiji:"input/fiji/blue_yellow.jpg", goto:"input/goto/blue_yellow.jpg", origin:"input/origin/blue_blue.png"}},
-    {id:"yellow-blue", condition:"yellow_blue", reference:"input/origin/blue_blue.png", images:{fiji:"input/fiji/yellow_blue.jpg", goto:"input/goto/yellow_blue.jpg", origin:"input/origin/blue_yellow.png"}},
-    {id:"dark-light", condition:"dark_light", reference:"input/origin/dark_dark.png", images:{fiji:"input/fiji/dark_light.jpg", goto:"input/goto/dark_light.jpg", origin:"input/origin/dark_dark.png"}},
-    {id:"light-dark", condition:"light_dark", reference:"input/origin/dark_dark.png", images:{fiji:"input/fiji/light_dark.jpg", goto:"input/goto/light_dark.jpg", origin:"input/origin/dark_light.png"}}
+    {id:"yellow-blue", condition:"yellow_blue", reference:"input/origin/blue_blue.png", images:{fiji:"input/fiji/yellow_blue.png", goto:"input/goto/yellow_blue.jpg", origin:"input/origin/blue_yellow.png"}},
+    {id:"dark-light", condition:"dark_light", reference:"input/origin/dark_dark.png", images:{fiji:"input/fiji/dark_light.png", goto:"input/goto/dark_light.png", origin:"input/origin/dark_dark.png"}},
+    {id:"light-dark", condition:"light_dark", reference:"input/origin/dark_dark.png", images:{fiji:"input/fiji/light_dark.png", goto:"input/goto/light_dark.png", origin:"input/origin/dark_light.png"}}
   ],
   consentText: "研究参加に関する説明を読み、内容を理解した上で同意します。",
   institutionConsentText: "研究機関の正式な同意説明文は、承認後にこの欄へ設定してください。"

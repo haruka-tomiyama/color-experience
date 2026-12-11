@@ -1,4 +1,4 @@
-const SHEETS = {participants: 'Participants', colorVision: 'ColorVision', trials: 'Trials'};
+const SHEETS = {participants: 'Participants', colorVision: 'ColorVision', trials: 'Trials', colorMatching: 'ColorMatching'};
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -10,16 +10,24 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const participantId = payload.participant.subjectId;
     const participants = sheet(ss, SHEETS.participants);
-    if (participants.getDataRange().getValues().some(row => row[0] === participantId)) return json({ok:true,duplicate:true});
+    const duplicate = participants.getDataRange().getValues().some(row => row[0] === participantId);
+    if (duplicate && payload.participant.experimentType !== 'matching') return json({ok:true,duplicate:true});
     // Keep existing Participants columns A-G unchanged; append age and gender as H-I.
-    participants.appendRow([participantId,payload.participant.startedAt,payload.participant.mode,payload.participant.configVersion,payload.colorVision.abc,payload.participant.completed,payload.participant.experimentDurationMs,payload.participant.age,payload.participant.gender]);
+    if (!duplicate) participants.appendRow([participantId,payload.participant.startedAt,payload.participant.mode,payload.participant.configVersion,payload.colorVision.abc,payload.participant.completed,payload.participant.experimentDurationMs||'',payload.participant.age,payload.participant.gender,payload.participant.experimentType||'comparison']);
     const cv = sheet(ss, SHEETS.colorVision);
     const appendColorVisionRow = (item, score, order, attempt) => cv.appendRow([participantId,item,score,order||'','recorded',attempt]);
-    appendColorVisionRow('H1',payload.colorVision.hue.h1,payload.colorVision.hue.h1Order,1);
-    appendColorVisionRow('H2',payload.colorVision.hue.h2,payload.colorVision.hue.h2Order,2);
-    Object.entries(payload.colorVision.lab).filter(([key]) => !key.endsWith('Order')).forEach(([item,score]) => appendColorVisionRow(item,score,payload.colorVision.lab[`${item}Order`],item.endsWith('5')?2:1));
-    const trials = sheet(ss, SHEETS.trials);
-    payload.trials.forEach(t => trials.appendRow([participantId,t.mode,t.trialId,t.condition,t.order,t.methods.A||'',t.methods.B||'',t.methods.C||'',JSON.stringify(t.answer),t.nearestMethod||'',t.farthestMethod||'',t.switchCount,JSON.stringify(t.durationsMs),t.observedMs||'',JSON.stringify(t.switchHistory),t.tabHidden]));
+    if (!duplicate) {
+      appendColorVisionRow('H1',payload.colorVision.hue.h1,payload.colorVision.hue.h1Order,1);
+      appendColorVisionRow('H2',payload.colorVision.hue.h2,payload.colorVision.hue.h2Order,2);
+      Object.entries(payload.colorVision.lab).filter(([key]) => !key.endsWith('Order')).forEach(([item,score]) => appendColorVisionRow(item,score,payload.colorVision.lab[`${item}Order`],item.endsWith('5')?2:1));
+    }
+    if (payload.participant.experimentType === 'matching') {
+      const cm = sheet(ss, SHEETS.colorMatching), existing = cm.getDataRange().getValues().filter(row => row[0] === participantId);
+      payload.trials.forEach(t => { if (!existing.some(row => row[1] === t.trialId)) cm.appendRow([participantId,t.trialId,t.condition,t.order,t.lab[0],t.lab[1],t.lab[2]]); });
+    } else {
+      const trials = sheet(ss, SHEETS.trials);
+      payload.trials.forEach(t => trials.appendRow([participantId,t.mode,t.trialId,t.condition,t.order,t.methods.A||'',t.methods.B||'',t.methods.C||'',JSON.stringify(t.answer),t.nearestMethod||'',t.farthestMethod||'',t.switchCount,JSON.stringify(t.durationsMs),t.observedMs||'',JSON.stringify(t.switchHistory),t.tabHidden]));
+    }
     return json({ok:true,duplicate:false});
   } catch (error) { return json({ok:false,error:String(error)}); }
   finally { lock.releaseLock(); }
@@ -30,7 +38,15 @@ function validate(p) {
   if (!p.participant || !/^[a-zA-Z0-9-]{10,80}$/.test(p.participant.subjectId)) throw new Error('invalid participant');
   if (!Number.isInteger(p.participant.age) || p.participant.age < 1 || p.participant.age > 120) throw new Error('invalid age');
   if (!['男性','女性','その他','回答しない'].includes(p.participant.gender)) throw new Error('invalid gender');
-  if (![2,3].includes(Number(p.participant.mode)) || !Array.isArray(p.trials)) throw new Error('invalid experiment');
+  if (!Array.isArray(p.trials)) throw new Error('invalid experiment');
+  if (p.participant.experimentType === 'matching') {
+    if (p.participant.mode !== 'matching' || p.trials.length !== 6) throw new Error('unexpected matching trial count');
+    const conditions = p.trials.map(t => t.condition);
+    if (new Set(conditions).size !== 6 || !['green_red','red_green','blue_yellow','yellow_blue','dark_light','light_dark'].every(c => conditions.includes(c))) throw new Error('invalid matching conditions');
+    p.trials.forEach(t => { if (!Array.isArray(t.lab) || t.lab.length !== 3 || t.lab.some(v => typeof v !== 'number' || !Number.isFinite(v))) throw new Error('invalid Lab value'); });
+    return;
+  }
+  if (![2,3].includes(Number(p.participant.mode))) throw new Error('invalid experiment');
   const expected = Number(p.participant.mode) === 2 ? 18 : 6;
   if (p.trials.length !== expected) throw new Error('unexpected trial count');
 }

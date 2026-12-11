@@ -8,7 +8,7 @@ const CONFIG = {
   debug: false,
   experiment: {
     comparisonMode: 2,
-    observationTime: {2: 4000, 3: 20000},
+    observationTime: {2: 15000, 3: 20000},
     autoPresentationTime: 3000,
     restTime: 100,
     randomizeTrials: true,

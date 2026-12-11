@@ -5,14 +5,17 @@ const baseStyle=document.createElement("link");baseStyle.rel="stylesheet";baseSt
 document.head.appendChild(baseStyle);
 const matchingStyle=document.createElement("link");
 matchingStyle.rel="stylesheet";
-matchingStyle.href="matching.css?v=20261211-3";
+matchingStyle.href="matching.css?v=20261211-5";
 document.head.appendChild(matchingStyle);
 const matchingTutorialStyle=document.createElement("style");
 matchingTutorialStyle.textContent='.matching-pair{gap:24px}.matching-limit-note{color:#c00;font-size:14px;font-weight:700;margin-left:auto;margin-right:16px}.tutorial-circles{display:flex;justify-content:center;gap:24px;margin:24px auto 30px}.tutorial-circle{width:120px;height:120px;border-radius:50%}.tutorial-circle.left{background:#777}.tutorial-circle.right{background:#bbb}.tutorial-note{color:#c00;font-weight:700}.tutorial-panel{max-width:760px;text-align:center}';
 document.head.appendChild(matchingTutorialStyle);
 const matchingState={phase:"idle",trials:[],index:0,trial:null,lab:null,shadow:null,timer:null,grayTimer:null,startedAt:null,finalLab:null};
 window.matchingState=matchingState;
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&matchingState.phase==="observe")pauseMatching()});
+function matchingPauseOnLeave(){if(matchingState.phase==="observe")pauseMatching()}
+document.addEventListener("visibilitychange",matchingPauseOnLeave);
+window.addEventListener("pagehide",matchingPauseOnLeave);
+window.addEventListener("pageshow",()=>{if(matchingState.phase==="pause")show("matching-pause")});
 const matchingAxes=["L","a","b"];
 const matchingLabels={L:"明るさ",a:"赤・緑方向",b:"黄・青方向"};
 const matchingUnits={L:["暗い","明るい"],a:["緑寄り","赤寄り"],b:["青寄り","黄寄り"]};
@@ -32,7 +35,7 @@ function matchingLoadImage(src){return new Promise((resolve,reject)=>{const img=
 function matchingTrials(){const a=CONFIG.matching.randomizeTrials?shuffle(CONFIG.matching.stimuli):[...CONFIG.matching.stimuli];
 return a.map((s,i)=>({...s,order:i+1}))}
 function matchingEnsureTutorial(){if($("matching-tutorial"))return;
-const section=document.createElement("section");section.id="matching-tutorial";section.className="screen";section.innerHTML='<div class="panel tutorial-panel"><p class="eyebrow">TUTORIAL</p><h2>操作チュートリアル</h2><p>左右の円が同じ色に見えるように、スライダーを動かしてみてください。</p><div class="tutorial-circles"><div class="tutorial-circle left"></div><div class="tutorial-circle right"></div></div><div id="tutorial-sliders" class="matching-sliders"></div><p class="tutorial-note">チュートリアルには制限時間がありません。本番では1問につき30秒です。</p><button id="tutorial-finish-button" class="primary">チュートリアルを終了して本番へ</button></div>';
+const section=document.createElement("section");section.id="matching-tutorial";section.className="screen";section.innerHTML='<div class="panel tutorial-panel"><p class="eyebrow">TUTORIAL</p><h2>操作チュートリアル</h2><p>左右の円が同じ色に見えるように、スライダーを動かしてみてください。</p><div class="tutorial-circles"><div class="tutorial-circle left"></div><div class="tutorial-circle right"></div></div><div id="tutorial-sliders" class="matching-sliders"></div><p class="tutorial-note">チュートリアルには制限時間がありません。本番では1問につき30秒です。30秒より前に操作を終了したい場合は「調整を終了する」というボタンを押してください</p><button id="tutorial-finish-button" class="primary">チュートリアルを終了して本番へ</button></div>';
 document.body.appendChild(section);
 const box=$("tutorial-sliders");["明るさ","赤・緑方向","黄・青方向"].forEach((label,i)=>{const row=document.createElement("div");
 row.className="matching-slider-row";
@@ -91,8 +94,7 @@ matchingState.shadow=matchingBuildShadow(matchingState.sourceImage);
 matchingState.phase="observe";
 matchingMakeSliders();
 matchingDraw($("matching-canvas"),matchingState.lab);
-const meta=document.querySelector("#matching-observe .experiment-meta");
-if(meta&&!$("matching-limit-note")){const note=document.createElement("span");note.id="matching-limit-note";note.className="matching-limit-note";note.textContent="実際の制限時間：30秒";meta.insertBefore(note,$("matching-timer"))}show("matching-observe");
+show("matching-observe");
 const end=matchingState.startedAt+CONFIG.matching.observationTime;
 matchingState.timer=setInterval(()=>{$("matching-timer").textContent=`残り ${Math.max(0,Math.ceil((end-performance.now())/1000))} 秒`;
 if(performance.now()>=end)matchingFinish()},100)}
@@ -113,7 +115,10 @@ function pauseMatching(){if(matchingState.phase!=="observe")return;clearInterval
 matchingState.phase="pause";
 matchingResetTrial();
 show("matching-pause")}
-function matchingResume(){matchingStartTrial()}
+function matchingResume(){
+  if(!matchingState.trial||matchingState.index>=matchingState.trials.length)return;
+  matchingStartTrial()
+}
 function matchingConfirm(yes){if(!yes){matchingStartTrial();
 return}matchingState.trial.answer=[...matchingState.finalLab];
 matchingState.index++;
@@ -132,8 +137,11 @@ $("continue-button").onclick=()=>{show("matching-intro");startMatching()};
 $("matching-start-button").onclick=()=>{$("matching-status").textContent="";
 matchingStartTutorial()};
 $("matching-begin-button").onclick=matchingStartTrial;
-$("matching-finish-button").onclick=matchingFinish;
-$("matching-pause-button").onclick=pauseMatching;
+// Assign these handlers directly. Safari can restore a page from its back/forward
+// cache with delegated click targets in a stale state, making the controls look
+// clickable while the document-level handler is no longer reached.
+$("matching-finish-button").onclick=event=>{event.preventDefault();matchingFinish()};
+$("matching-pause-button").onclick=event=>{event.preventDefault();pauseMatching()};
 $("matching-resume-button").onclick=matchingResume;
 $("matching-yes-button").onclick=()=>matchingConfirm(true);
 $("matching-no-button").onclick=()=>matchingConfirm(false);

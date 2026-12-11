@@ -122,6 +122,10 @@
   margin-top: 10px;
 }
 
+.matching-confirm-panel .matching-actions button {
+  width: 88px;
+}
+
 .matching-limit-note {
   margin-right: 16px;
   margin-left: auto;
@@ -159,6 +163,22 @@
 .tutorial-panel {
   max-width: 760px;
   text-align: center;
+}
+
+#matching-observe .matching-actions button {
+  border: 0;
+  background: #888;
+  color: #fff;
+}
+
+#matching-observe .matching-actions button:hover {
+  border: 0;
+  background: #000;
+  color: #fff;
+}
+
+.tutorial-panel .slider-ends span:first-child {
+  left: -120px;
 }
 
 @media (max-width: 600px) {

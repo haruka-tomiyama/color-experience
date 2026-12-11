@@ -12,8 +12,9 @@ function doPost(e) {
     const participants = sheet(ss, SHEETS.participants);
     const duplicate = participants.getDataRange().getValues().some(row => row[0] === participantId);
     if (duplicate && payload.participant.experimentType !== 'matching') return json({ok:true,duplicate:true});
-    // Keep existing Participants columns A-G unchanged; append age and gender as H-I.
-    if (!duplicate) participants.appendRow([participantId,payload.participant.startedAt,payload.participant.mode,payload.participant.configVersion,payload.colorVision.abc,payload.participant.completed,payload.participant.experimentDurationMs||'',payload.participant.age,payload.participant.gender,payload.participant.experimentType||'comparison']);
+    // Keep Participants columns A-I unchanged. J records whether the color-vision
+    // check was performed; the experiment type remains in the JSON for routing.
+    if (!duplicate) participants.appendRow([participantId,payload.participant.startedAt,payload.participant.mode,payload.participant.configVersion,payload.colorVision.abc,payload.participant.completed,payload.participant.experimentDurationMs||'',payload.participant.age,payload.participant.gender,visionCheckPerformed(payload) ? 1 : 0]);
     const cv = sheet(ss, SHEETS.colorVision);
     const appendColorVisionRow = (item, score, order, attempt) => cv.appendRow([participantId,item,score,order||'','recorded',attempt]);
     if (!duplicate) {
@@ -31,6 +32,12 @@ function doPost(e) {
     return json({ok:true,duplicate:false});
   } catch (error) { return json({ok:false,error:String(error)}); }
   finally { lock.releaseLock(); }
+}
+
+function visionCheckPerformed(payload) {
+  // colorVision.skipped is retained as a fallback for locally stored payloads
+  // created before participant.visionCheckSkipped was introduced.
+  return payload.participant.visionCheckSkipped !== true && payload.colorVision.skipped !== true;
 }
 
 function validate(p) {

@@ -5,17 +5,13 @@ const baseStyle=document.createElement("link");baseStyle.rel="stylesheet";baseSt
 document.head.appendChild(baseStyle);
 const matchingStyle=document.createElement("link");
 matchingStyle.rel="stylesheet";
-matchingStyle.href="matching.css?v=20261211-5";
+matchingStyle.href="matching.css?v=20261212-6";
 document.head.appendChild(matchingStyle);
 const matchingTutorialStyle=document.createElement("style");
-matchingTutorialStyle.textContent='.matching-pair{gap:24px}.matching-limit-note{color:#c00;font-size:14px;font-weight:700;margin-left:auto;margin-right:16px}.tutorial-circles{display:flex;justify-content:center;gap:24px;margin:24px auto 30px}.tutorial-circle{width:120px;height:120px;border-radius:50%}.tutorial-circle.left{background:#777}.tutorial-circle.right{background:#bbb}.tutorial-note{color:#c00;font-weight:700}.tutorial-panel{max-width:760px;text-align:center}';
+matchingTutorialStyle.textContent='.matching-limit-note{color:#c00;font-size:14px;font-weight:700;margin-left:auto;margin-right:16px}.tutorial-circles{display:flex;justify-content:center;gap:24px;margin:24px auto 30px}.tutorial-circle{width:120px;height:120px;border-radius:50%}.tutorial-circle.left{background:#777}.tutorial-circle.right{background:#bbb}.tutorial-note{color:#c00;font-weight:700}.tutorial-panel{max-width:760px;text-align:center}';
 document.head.appendChild(matchingTutorialStyle);
 const matchingState={phase:"idle",trials:[],index:0,trial:null,lab:null,shadow:null,timer:null,grayTimer:null,startedAt:null,finalLab:null};
 window.matchingState=matchingState;
-function matchingPauseOnLeave(){if(matchingState.phase==="observe")pauseMatching()}
-document.addEventListener("visibilitychange",matchingPauseOnLeave);
-window.addEventListener("pagehide",matchingPauseOnLeave);
-window.addEventListener("pageshow",()=>{if(matchingState.phase==="pause")show("matching-pause")});
 const matchingAxes=["L","a","b"];
 const matchingLabels={L:"明るさ",a:"赤・緑方向",b:"黄・青方向"};
 const matchingUnits={L:["暗い","明るい"],a:["緑寄り","赤寄り"],b:["青寄り","黄寄り"]};
@@ -80,8 +76,10 @@ input.dataset.axis=axis;
 const ends=document.createElement("div");ends.className="slider-ends";ends.innerHTML=`<span>${matchingUnits[axis][0]}</span><output></output><span>${matchingUnits[axis][1]}</span>`;
 const output=ends.querySelector("output");
 const update=()=>{matchingState.lab[i]=Number(input.value);
+output.textContent=input.value;
 matchingDraw($("matching-canvas"),matchingState.lab)};
 input.oninput=update;
+update();
 row.append(label,input,ends);
 box.appendChild(row)}}
 function matchingResetTrial(){matchingState.lab=[...CONFIG.matching.initialLab[matchingState.trial.condition]];
@@ -132,17 +130,19 @@ matchingState.trial=matchingState.trials[0];
 matchingPreflight().then(missing=>{if(missing.length){$("matching-status").textContent=`不足またはサイズ不一致の画像があります：${missing.join(", ")}。画像を追加してから再読み込みしてください。`;
 $("matching-start-button").disabled=true;
 return}matchingStartTutorial()})}
+document.addEventListener("click",event=>{if(!window.MATCHING_MODE)return;
+const button=event.target.closest?.("button");
+if(!button)return;
+switch(button.id){
+case "matching-finish-button":event.preventDefault();matchingFinish();break;
+case "matching-pause-button":event.preventDefault();pauseMatching();break;
+case "matching-resume-button":matchingResume();break;
+case "matching-yes-button":matchingConfirm(true);break;
+case "matching-no-button":matchingConfirm(false);break;
+}});
 setTimeout(()=>{if(!window.MATCHING_MODE)return;
 $("continue-button").onclick=()=>{show("matching-intro");startMatching()};
 $("matching-start-button").onclick=()=>{$("matching-status").textContent="";
 matchingStartTutorial()};
 $("matching-begin-button").onclick=matchingStartTrial;
-// Assign these handlers directly. Safari can restore a page from its back/forward
-// cache with delegated click targets in a stale state, making the controls look
-// clickable while the document-level handler is no longer reached.
-$("matching-finish-button").onclick=event=>{event.preventDefault();matchingFinish()};
-$("matching-pause-button").onclick=event=>{event.preventDefault();pauseMatching()};
-$("matching-resume-button").onclick=matchingResume;
-$("matching-yes-button").onclick=()=>matchingConfirm(true);
-$("matching-no-button").onclick=()=>matchingConfirm(false);
 $("practice-button").textContent="視覚検査を開始する";},0);

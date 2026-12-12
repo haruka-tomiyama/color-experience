@@ -7,13 +7,36 @@
   display: flex;
 }
 
+#matching-observe {
+  background: #fff;
+}
+
 .matching-shell {
   max-width: 1100px;
 }
 
 .matching-pair {
-  gap: 24px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 200px;
   margin-bottom: 18px;
+}
+
+.matching-pair > div {
+  flex: 0 0 250px;
+  min-width: 0;
+}
+
+.matching-pair .image-frame {
+  width: min(250px, 100%);
+}
+
+.matching-image-label {
+  margin: 10px 0 0;
+  font-size: 16px;
+  font-weight: 400;
+  text-align: center;
 }
 
 .matching-pair canvas {

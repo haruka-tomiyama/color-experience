@@ -11,6 +11,10 @@
   background: #fff;
 }
 
+#matching-status:empty {
+  display: none;
+}
+
 .matching-shell {
   max-width: 1100px;
 }

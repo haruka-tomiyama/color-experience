@@ -31,5 +31,5 @@ $("institution-consent").innerHTML=CONFIG.institutionConsentHtml;
 function readDemographics(){const ageInput=$("age"),gender=document.querySelector('input[name="gender"]:checked'),age=Number(ageInput.value);if(!/^\d+$/.test(ageInput.value)||!Number.isInteger(age)||age<1||age>120){state.demographics.age=null;$("demographic-error").textContent="年齢は1〜120歳の整数で入力してください。"}else if(!gender){state.demographics.age=age;state.demographics.gender=null;$("demographic-error").textContent="性別を選択してください。"}else{state.demographics={age,gender:gender.value};$("demographic-error").textContent=""}return state.demographics.age!==null&&state.demographics.gender!==null}
 function updateStartButton(){$("start-button").disabled=!($("consent").checked&&readDemographics())}
 $("consent").onchange=updateStartButton;$("age").oninput=updateStartButton;document.querySelectorAll('input[name="gender"]').forEach(input=>input.onchange=updateStartButton);
-if(MATCHING_MODE){$("continue-button").onclick=()=>{show("matching-intro");startMatching()}}
+if(MATCHING_MODE){$("continue-button").onclick=()=>show("matching-intro")}
 if(storedPayload)setTimeout(sendPayload,0);

@@ -5,7 +5,7 @@ const baseStyle=document.createElement("link");baseStyle.rel="stylesheet";baseSt
 document.head.appendChild(baseStyle);
 const matchingStyle=document.createElement("link");
 matchingStyle.rel="stylesheet";
-matchingStyle.href="matching.css?v=20261212-6";
+matchingStyle.href="matching.css?v=20261212-7";
 document.head.appendChild(matchingStyle);
 const matchingTutorialStyle=document.createElement("style");
 matchingTutorialStyle.textContent='.matching-limit-note{color:#c00;font-size:14px;font-weight:700;margin-left:auto;margin-right:16px}.tutorial-circles{display:flex;justify-content:center;gap:24px;margin:24px auto 30px}.tutorial-circle{width:120px;height:120px;border-radius:50%}.tutorial-circle.left{background:#777}.tutorial-circle.right{background:#bbb}.tutorial-note{color:#c00;font-weight:700}.tutorial-panel{max-width:760px;text-align:center}';
@@ -134,6 +134,7 @@ document.addEventListener("click",event=>{if(!window.MATCHING_MODE)return;
 const button=event.target.closest?.("button");
 if(!button)return;
 switch(button.id){
+case "matching-start-button":$("matching-status").textContent="";startMatching();break;
 case "matching-finish-button":event.preventDefault();matchingFinish();break;
 case "matching-pause-button":event.preventDefault();pauseMatching();break;
 case "matching-resume-button":matchingResume();break;
@@ -141,8 +142,5 @@ case "matching-yes-button":matchingConfirm(true);break;
 case "matching-no-button":matchingConfirm(false);break;
 }});
 setTimeout(()=>{if(!window.MATCHING_MODE)return;
-$("continue-button").onclick=()=>{show("matching-intro");startMatching()};
-$("matching-start-button").onclick=()=>{$("matching-status").textContent="";
-matchingStartTutorial()};
 $("matching-begin-button").onclick=matchingStartTrial;
 $("practice-button").textContent="視覚検査を開始する";},0);

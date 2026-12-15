@@ -16,11 +16,23 @@ function doPost(e) {
     // check was performed; the experiment type remains in the JSON for routing.
     if (!duplicate) participants.appendRow([participantId,payload.participant.startedAt,payload.participant.mode,payload.participant.configVersion,payload.colorVision.abc,payload.participant.completed,payload.participant.experimentDurationMs||'',payload.participant.age,payload.participant.gender,visionCheckPerformed(payload) ? 1 : 0]);
     const cv = sheet(ss, SHEETS.colorVision);
-    const appendColorVisionRow = (item, score, order, attempt) => cv.appendRow([participantId,item,score,order||'','recorded',attempt]);
     if (!duplicate) {
-      appendColorVisionRow('H1',payload.colorVision.hue.h1,payload.colorVision.hue.h1Order,1);
-      appendColorVisionRow('H2',payload.colorVision.hue.h2,payload.colorVision.hue.h2Order,2);
-      Object.entries(payload.colorVision.lab).filter(([key]) => !key.endsWith('Order')).forEach(([item,score]) => appendColorVisionRow(item,score,payload.colorVision.lab[`${item}Order`],item.endsWith('5')?2:1));
+      const hueOrder = value => Array.isArray(value) ? value.map(id => String(id).padStart(2, '0')).join('') : 'NA';
+      const labOrder = value => Array.isArray(value) ? value.join('') : 'NA';
+      const colorVision = payload.colorVision;
+      const pass = colorVision.abc === 'A' || colorVision.abc === 'B' ? 1 : 0;
+      cv.appendRow([
+        participantId,
+        hueOrder(colorVision.hue.h1Order),
+        hueOrder(colorVision.hue.h2Order),
+        labOrder(colorVision.lab.L3Order),
+        labOrder(colorVision.lab.A3Order),
+        labOrder(colorVision.lab.B3Order),
+        labOrder(colorVision.lab.L5Order),
+        labOrder(colorVision.lab.A5Order),
+        labOrder(colorVision.lab.B5Order),
+        pass
+      ]);
     }
     if (payload.participant.experimentType === 'matching') {
       const cm = sheet(ss, SHEETS.colorMatching), existing = cm.getDataRange().getValues().filter(row => row[0] === participantId);

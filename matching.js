@@ -15,18 +15,6 @@ window.matchingState=matchingState;
 const matchingAxes=["L","a","b"];
 const matchingLabels={L:"明るさ",a:"赤・緑方向",b:"黄・青方向"};
 const matchingUnits={L:["暗い","明るい"],a:["緑寄り","赤寄り"],b:["青寄り","黄寄り"]};
-function matchingRgbToLab([r,g,b]){const lin=v=>{v/=255;
-return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
-const [R,G,B]=[r,g,b].map(lin);
-const x=(R*.4124+G*.3576+B*.1805)/.95047,y=(R*.2126+G*.7152+B*.0722),z=(R*.0193+G*.1192+B*.9505)/1.08883;
-const f=v=>v>.008856?v**(1/3):7.787*v+16/116;
-return [116*f(y)-16,500*(f(x)-f(y)),200*(f(y)-f(z))]}
-function matchingLabRgb(lab){const [x,y,z]=labToXyz(lab),X=x/100,Y=y/100,Z=z/100;
-const q=[3.2406*X-1.5372*Y-.4986*Z,-.9689*X+1.8758*Y+.0415*Z,.0557*X-.204*Y+1.057*Z];
-const enc=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;
-return {linear:q,rgb:q.map(v=>Math.round(Math.max(0,Math.min(1,enc(v)))*255))}}
-function matchingInGamut(lab){const q=matchingLabRgb(lab).linear;
-return q.every(v=>v>=-1e-7&&v<=1.0000001)}
 function matchingLoadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error(src));img.src=src})}
 function matchingTrials(){const a=CONFIG.matching.randomizeTrials?shuffle(CONFIG.matching.stimuli):[...CONFIG.matching.stimuli];
 return a.map((s,i)=>({...s,order:i+1}))}
@@ -34,9 +22,10 @@ function matchingEnsureTutorial(){if($("matching-tutorial"))return;
 const section=document.createElement("section");section.id="matching-tutorial";section.className="screen";section.innerHTML='<div class="panel tutorial-panel"><p class="eyebrow">TUTORIAL</p><h2>操作チュートリアル</h2><p>左右の円が同じ色に見えるように、スライダーを動かしてみてください。</p><div class="tutorial-circles"><div class="tutorial-circle left"></div><div class="tutorial-circle right"></div></div><div id="tutorial-sliders" class="matching-sliders"></div><p class="tutorial-note">チュートリアルには制限時間がありません。本番では1問につき30秒です。30秒より前に操作を終了したい場合は「調整を終了する」というボタンを押してください</p><button id="tutorial-finish-button" class="primary">チュートリアルを終了して本番へ</button></div>';
 document.body.appendChild(section);
 const box=$("tutorial-sliders"),tutorialValues=[0,0,0],tutorialCircle=section.querySelector(".tutorial-circle.right");
-const drawTutorialCircle=()=>{const brightness=tutorialValues[0],redGreen=tutorialValues[1],yellowBlue=tutorialValues[2];
-const clamp=v=>Math.max(0,Math.min(255,v));
-tutorialCircle.style.background=`rgb(${clamp(187+brightness+redGreen-yellowBlue/2)},${clamp(187+brightness-redGreen-yellowBlue/2)},${clamp(187+brightness-redGreen+yellowBlue)})`};
+const drawTutorialCircle=()=>{const [brightness,redGreen,yellowBlue]=tutorialValues;
+const tutorialLab=[Math.max(0,Math.min(100,75.5+brightness)),redGreen,yellowBlue];
+const [r,g,b]=matchingLabRgb(tutorialLab).rgb;
+tutorialCircle.style.background=`rgb(${r},${g},${b})`};
 ["明るさ","赤・緑方向","黄・青方向"].forEach((label,i)=>{const row=document.createElement("div");
 row.className="matching-slider-row";
 row.innerHTML=`<label>${label}</label><input type="range" min="-100" max="100" step="0.5" value="0"><div class="slider-ends"><span>${i===0?"暗い":i===1?"緑寄り":"青寄り"}</span><output>0</output><span>${i===0?"明るい":i===1?"赤寄り":"黄寄り"}</span></div>`;

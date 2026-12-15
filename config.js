@@ -19,7 +19,7 @@ const CONFIG = {
   matching: {
     observationTime: 30000, restTime: 0, sliderStep: 0.5, sliderRange: 30,
     randomizeTrials: true, allowOutOfGamutRounding: true, imageSize: 500, ball: {centerX: 250, centerY: 250, radius: 50},
-    initialLab: {green_red:[90,-42,67],red_green:[90,-42,67],blue_yellow:[26,50,-83],yellow_blue:[26,50,-83],dark_light:[60,0,0],light_dark:[60,0,0]},
+    initialLab: {green_red:[60,-40,70],red_green:[60,-40,70],blue_yellow:[30,50,-80],yellow_blue:[30,50,-80],dark_light:[60,0,0],light_dark:[60,0,0]},
     stimuli: [
       {id:"green-red",condition:"green_red",reference:"input/origin/green_red.png",source:"input/origin/green_green.png"},
       {id:"red-green",condition:"red_green",reference:"input/origin/green_green.png",source:"input/origin/green_red.png"},
